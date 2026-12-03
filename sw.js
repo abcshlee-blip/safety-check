@@ -4,7 +4,7 @@
    - fetch   : 네트워크 우선(실패 시 캐시) — 외부 CDN(Tailwind·Chart.js·Lucide·구글폰트)도
                한 번 받아 두면 오프라인에서 그대로 동작하도록 런타임 캐시에 보관
 */
-const CACHE_VERSION = "safety-check-pwa-v1";
+const CACHE_VERSION = "safety-check-pwa-v2";
 const SHELL_CACHE = CACHE_VERSION + "-shell";
 const RUNTIME_CACHE = CACHE_VERSION + "-runtime";
 const SHELL = [
