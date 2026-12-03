@@ -17,12 +17,35 @@ const SHELL = [
   "./icon-maskable-512.png"
 ];
 
+// 외부 CDN·폰트: 설치 시 미리 받아 두어 현장에서 신호가 약해도 첫 실행부터 화면이 그대로 뜨게 함
+const CDN_PRECACHE = [
+  "https://cdn.tailwindcss.com/3.4.17",
+  "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js",
+  "https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js",
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap"
+];
+
+// opaque(no-cors) 응답도 저장할 수 있도록 fetch 후 put (cache.add 는 status 0 을 거부함)
+async function putAll(cacheName, urls) {
+  const cache = await caches.open(cacheName);
+  await Promise.all(urls.map(async (url) => {
+    try {
+      const res = await fetch(url, { mode: "no-cors", credentials: "omit" });
+      if (res && (res.status === 200 || res.type === "opaque")) {
+        await cache.put(url, res.clone());
+      }
+    } catch (e) {
+      /* 하나 실패해도 나머지는 계속 */
+    }
+  }));
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE)
-      .then((cache) => Promise.all(
-        SHELL.map((url) => cache.add(url).catch(() => null))
-      ))
+    Promise.all([
+      putAll(SHELL_CACHE, SHELL),
+      putAll(RUNTIME_CACHE, CDN_PRECACHE)
+    ])
       .then(() => self.skipWaiting())
   );
 });
